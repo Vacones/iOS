@@ -79,6 +79,18 @@ struct BCSPrediction: Decodable, Equatable {
     let analysisId: String
     /// nil si ninguna foto fue válida (análisis `not_evaluable`).
     let bcs: Double?
+    /// Fotos que usó el modelo (`n_fotos_usadas`).
+    let nFotosUsadas: Int?
+    /// Fotos que descartó el modelo y por qué (`fotos_rechazadas`).
+    let fotosRechazadas: [RejectedPhoto]?
+    /// El modelo marca la vaca como posible flaca (`alerta_flaca`).
+    let alertaFlaca: Bool?
+    let error: String?
+
+    struct RejectedPhoto: Decodable, Equatable {
+        let foto: String?
+        let motivo: String?
+    }
 }
 
 /// Respuesta de `POST /analyses/:analysisId/predict`.
