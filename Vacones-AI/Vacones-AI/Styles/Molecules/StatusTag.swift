@@ -11,22 +11,30 @@ struct StatusTag: View {
     private typealias CT = ColorTokens
     
     var text: String
+    /// Nivel de `StatusLevel` (0 éxito, 1 advertencia, 2 atención, 3 error, 4 neutro).
     var status: Int = 0
     
+    private var level: StatusLevel { StatusLevel(rawValue: status) ?? .success }
+    
     var body: some View {
-        HStack {
-            StatusCircle()
+        HStack(spacing: Spacing.xs) {
+            StatusCircle(color: status)
             Text(text)
         }
-        .font(.system(size: 10, weight: .bold))
-        .foregroundStyle(CT.textBrand)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
-        .background(CT.successBackground, in: Capsule())
-        .overlay(Capsule().stroke(CT.actionSecondary, lineWidth: 1.5))
+        .font(Typography.micro)
+        .foregroundStyle(level.foreground)
+        .padding(.horizontal, 9)
+        .padding(.vertical, 3)
+        .background(level.background, in: Capsule())
+        .overlay(Capsule().stroke(level.border, lineWidth: 1))
     }
 }
 
 #Preview {
-    StatusTag(text: "Óptimo")
+    VStack {
+        StatusTag(text: "Óptimo")
+        StatusTag(text: "Delgada", status: 1)
+        StatusTag(text: "Sobrepeso leve", status: 2)
+        StatusTag(text: "Atención", status: 3)
+    }
 }
