@@ -27,6 +27,16 @@ final class CowRepository {
         try await service.request(.get, "/api/ranches/\(ranchId)/cows/\(cowId)")
     }
 
+    /// GET /api/ranches/:ranchId/cows/:cowId/photo → JPEG de la primera foto del último análisis.
+    /// Devuelve `nil` si la vaca todavía no tiene fotos (404).
+    func photo(ranchId: String, cowId: String) async throws -> Data? {
+        do {
+            return try await service.data("/api/ranches/\(ranchId)/cows/\(cowId)/photo", accept: "image/jpeg")
+        } catch APIError.notFound {
+            return nil
+        }
+    }
+
     /// POST /api/ranches/:ranchId/cows → 201 (409 si el arete ya existe en el rancho)
     func create(ranchId: String, _ body: CreateCowRequest) async throws -> Cow {
         try await service.request(.post, "/api/ranches/\(ranchId)/cows", body: body)

@@ -13,6 +13,8 @@ protocol CowRequirementProtocol {
     func createCow(ranchId: String, earTag: String, name: String?, breed: String?, corralId: String?, notes: String?) async throws -> Cow
     func updateCow(ranchId: String, cowId: String, changes: UpdateCowRequest) async throws -> Cow
     func archiveCow(ranchId: String, cowId: String) async throws -> Cow
+    func createCow(ranchId: String, form: CowForm) async throws -> Cow
+    func updateCow(ranchId: String, cowId: String, form: CowForm) async throws -> Cow
 }
 
 final class CowRequirement: CowRequirementProtocol {
@@ -60,5 +62,28 @@ final class CowRequirement: CowRequirementProtocol {
 
     func archiveCow(ranchId: String, cowId: String) async throws -> Cow {
         try await repository.update(ranchId: ranchId, cowId: cowId, UpdateCowRequest(status: .archived))
+    }
+
+    /// Registro con todos los datos del formulario de Android (fecha de nacimiento y peso incluidos).
+    func createCow(ranchId: String, form: CowForm) async throws -> Cow {
+        if let error = form.validationError { throw APIError.validation(error) }
+        var body = form.createRequest
+        body = CreateCowRequest(
+            earTag: try Validation.requireText(body.earTag, field: "El arete", max: 100),
+            name: try Validation.optionalText(body.name, field: "El nombre", max: 120),
+            breed: body.breed, corralId: body.corralId,
+            notes: try Validation.optionalText(body.notes, field: "Las notas"),
+            birthDate: body.birthDate, weightKg: body.weightKg, weightMeasuredOn: body.weightMeasuredOn)
+        return try await repository.create(ranchId: ranchId, body)
+    }
+
+    /// Guarda la ficha completa (PATCH con todos los campos del formulario).
+    func updateCow(ranchId: String, cowId: String, form: CowForm) async throws -> Cow {
+        if let error = form.validationError { throw APIError.validation(error) }
+        var body = form.updateRequest
+        body.earTag = try Validation.requireText(form.earTag, field: "El arete", max: 100)
+        body.name = try Validation.optionalText(body.name, field: "El nombre", max: 120)
+        body.notes = try Validation.optionalText(body.notes, field: "Las notas")
+        return try await repository.update(ranchId: ranchId, cowId: cowId, body)
     }
 }

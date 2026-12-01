@@ -58,6 +58,22 @@ final class NetworkAPIService {
         return try await send(request)
     }
 
+    /// Petición que devuelve los bytes tal cual (p. ej. una foto JPEG).
+    func data(_ path: String, accept: String = "image/*") async throws -> Data {
+        var request = try makeRequest(.get, path, query: [], authenticated: true)
+        request.setValue(accept, forHTTPHeaderField: "Accept")
+        let data: Data
+        let response: URLResponse
+        do {
+            (data, response) = try await session.data(for: request)
+        } catch {
+            throw APIError.transport(error.localizedDescription)
+        }
+        guard let http = response as? HTTPURLResponse else { throw APIError.invalidResponse }
+        guard (200..<300).contains(http.statusCode) else { throw APIError.from(status: http.statusCode, data: data) }
+        return data
+    }
+
     private func makeRequest(_ method: HTTPMethod, _ path: String, query: [URLQueryItem], authenticated: Bool) throws -> URLRequest {
         guard var components = URLComponents(url: baseURL.appendingPathComponent(path), resolvingAgainstBaseURL: false) else {
             throw APIError.invalidResponse
