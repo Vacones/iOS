@@ -9,9 +9,21 @@ import SwiftUI
 
 @main
 struct Vacones_AIApp: App {
+    /// La animación del logo se ve cada vez que se abre la app.
+    @State private var isShowingSplash = true
+
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ZStack {
+                ContentView()
+                if isShowingSplash {
+                    SplashVideoView {
+                        withAnimation(.easeOut(duration: 0.35)) { isShowingSplash = false }
+                    }
+                    .transition(.opacity)
+                    .zIndex(1)
+                }
+            }
         }
     }
 }
