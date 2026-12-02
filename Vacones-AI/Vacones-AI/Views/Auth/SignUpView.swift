@@ -16,6 +16,7 @@ struct SignUpView: View {
     var onLogin: () -> Void = {}
 
     @State private var viewModel = SignUpViewModel()
+    @State private var isShowingPrivacy = false
 
     init(onRegistered: @escaping () -> Void = {}, onLogin: @escaping () -> Void = {}) {
         self.onRegistered = onRegistered
@@ -54,6 +55,9 @@ struct SignUpView: View {
                     }
                     .padding(.top, 18)
 
+                    privacyCheckbox
+                        .padding(.top, 14)
+
                     if let error = viewModel.errorMessage {
                         Text(error)
                             .font(.system(size: 12))
@@ -87,6 +91,35 @@ struct SignUpView: View {
         .background(CT.background.ignoresSafeArea())
         .onChange(of: viewModel.isRegistered) { _, registered in
             if registered { onRegistered() }
+        }
+    }
+
+    /// Casilla obligatoria para aceptar el aviso de privacidad, con enlace al texto completo.
+    private var privacyCheckbox: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Button {
+                viewModel.acceptedPrivacy.toggle()
+            } label: {
+                Image(systemName: viewModel.acceptedPrivacy ? "checkmark.square.fill" : "square")
+                    .font(.system(size: 22))
+                    .foregroundStyle(viewModel.acceptedPrivacy ? CT.actionPrimary : CT.textMuted)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Acepto el aviso de privacidad")
+            .accessibilityAddTraits(viewModel.acceptedPrivacy ? .isSelected : [])
+            VStack(alignment: .leading, spacing: 2) {
+                Text("He leído y acepto el aviso de privacidad y el tratamiento de mis datos.")
+                    .font(.system(size: 13))
+                    .foregroundStyle(CT.textHeading)
+                    .onTapGesture { viewModel.acceptedPrivacy.toggle() }
+                Button("Leer aviso de privacidad") { isShowingPrivacy = true }
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(CT.actionPrimary)
+            }
+            Spacer(minLength: 0)
+        }
+        .sheet(isPresented: $isShowingPrivacy) {
+            PrivacyNoticeView { viewModel.acceptedPrivacy = true }
         }
     }
 
