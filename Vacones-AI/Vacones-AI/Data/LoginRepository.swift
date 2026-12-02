@@ -8,7 +8,7 @@
 import Foundation
 
 /// Autenticación y perfil del usuario.
-/// Endpoints: /health, /api/auth/register, /api/auth/login, /api/me, /api/me/password
+/// Endpoints: /health, /api/auth/register, /api/auth/login, /api/me, /api/me/password, /api/me/onboarding/complete
 final class LoginRepository {
     static let shared = LoginRepository()
 
@@ -64,5 +64,10 @@ final class LoginRepository {
     /// POST /api/me/password
     func changePassword(_ body: ChangePasswordRequest) async throws -> ChangePasswordResponse {
         try await service.request(.post, "/api/me/password", body: body)
+    }
+
+    /// POST /api/me/onboarding/complete → perfil con `is_new_account = false`.
+    func completeOnboarding() async throws -> User {
+        try await service.request(.post, "/api/me/onboarding/complete")
     }
 }

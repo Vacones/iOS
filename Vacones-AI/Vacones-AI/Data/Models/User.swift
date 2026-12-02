@@ -12,6 +12,8 @@ struct User: Codable, Identifiable, Equatable {
     let fullName: String
     let email: String
     let createdAt: String?
+    /// `true` mientras la cuenta no termine el onboarding. Puede faltar en backends anteriores a la migración 004.
+    let isNewAccount: Bool?
 }
 
 struct AuthResponse: Decodable {

@@ -11,6 +11,7 @@ protocol UserProfileRequirementProtocol {
     func getProfile() async throws -> User
     func updateProfile(fullName: String?, email: String?) async throws -> User
     func changePassword(current: String, new: String) async throws
+    func completeOnboarding() async throws -> User
 }
 
 final class UserProfileRequirement: UserProfileRequirementProtocol {
@@ -41,5 +42,10 @@ final class UserProfileRequirement: UserProfileRequirementProtocol {
         guard !current.isEmpty else { throw APIError.validation("Escribe tu contraseña actual") }
         let newPassword = try Validation.newPassword(new)
         _ = try await repository.changePassword(ChangePasswordRequest(currentPassword: current, newPassword: newPassword))
+    }
+
+    /// Marca el onboarding como terminado para que no vuelva a aparecer.
+    func completeOnboarding() async throws -> User {
+        try await repository.completeOnboarding()
     }
 }
