@@ -27,7 +27,7 @@ struct BCSValueLabel: View {
     }
 
     private var valueText: String {
-        style == .compact ? String(format: "%.1f", bcs) : String(format: "%.2f", bcs)
+        String(format: "%.2f", bcs)
     }
 
     private var valueColor: Color {

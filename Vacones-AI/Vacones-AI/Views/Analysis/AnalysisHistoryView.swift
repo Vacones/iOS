@@ -200,14 +200,29 @@ struct HistoryAnalysisCard: View {
     private typealias CT = ColorTokens
 
     var cow: Cow
-    var bcs: Double
+    var bcs: Double?
+    var status: AnalysisStatus = .completed
     var date: Date?
     var ranchId: String?
 
     private let alertRed = Color(hex: 0xB53635)
 
+    /// Etiqueta de estado igual que en Android.
+    private var badge: String {
+        if alert { return "● Atención" }
+        switch status {
+        case .completed: return (bcs ?? 0) >= 3.5 ? "● Ideal" : "● Óptimo"
+        case .failed: return "● Error"
+        case .notEvaluable: return "● No evaluable"
+        default: return "● Pendiente"
+        }
+    }
+
+    private var alert: Bool { status == .completed && (bcs.map(BCSLevel.isLow) ?? false) }
+
     var body: some View {
-        let alert = BCSLevel.isLow(bcs)
+        let alert = alert
+        let badgeRed = alert || status == .failed
         HStack(spacing: 0) {
             CowPhotoBox(ranchId: ranchId, cowId: cow.id, size: 46, cornerRadius: 8, iconSize: 30)
                 .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(CT.borderDefault, lineWidth: 1))
@@ -231,17 +246,18 @@ struct HistoryAnalysisCard: View {
             Spacer(minLength: 6)
             VStack(alignment: .trailing, spacing: 3) {
                 HStack(alignment: .lastTextBaseline, spacing: 0) {
-                    Text(String(format: "%.1f", bcs))
+                    // Valor exacto con dos decimales (2.75, no 2.8).
+                    Text(bcs.map(DisplayFormat.bcs) ?? "—")
                         .font(.system(size: 20, weight: .bold))
                         .foregroundStyle(alert ? alertRed : CT.textHeading)
                     Text(" BCS").font(.system(size: 8)).foregroundStyle(CT.textMuted)
                 }
-                Text(alert ? "● Atención" : (bcs >= 3.5 ? "● Ideal" : "● Óptimo"))
+                Text(badge)
                     .font(.system(size: 9, weight: .semibold))
-                    .foregroundStyle(alert ? alertRed : CT.actionPrimary)
+                    .foregroundStyle(badgeRed ? alertRed : CT.actionPrimary)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
-                    .background(alert ? Color(hex: 0xFCEBEC) : Color(hex: 0xE8F6EB), in: Capsule())
+                    .background(badgeRed ? Color(hex: 0xFCEBEC) : Color(hex: 0xE8F6EB), in: Capsule())
             }
         }
         .padding(.horizontal, 12)
