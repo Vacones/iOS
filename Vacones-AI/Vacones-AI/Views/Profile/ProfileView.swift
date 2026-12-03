@@ -23,6 +23,7 @@ struct ProfileView: View {
     @State private var isShowingGuide = false
     @State private var isShowingTutorial = false
     @State private var confirmLogout = false
+    @State private var isShowingPrivacy = false
 
     init(ranch: Ranch, onLogout: @escaping () -> Void = {}) {
         _viewModel = State(initialValue: ProfileViewModel(ranch: ranch))
@@ -73,6 +74,7 @@ struct ProfileView: View {
         } message: {
             Text(CaptureGuide.text)
         }
+        .sheet(isPresented: $isShowingPrivacy) { PrivacyNoticeView() }
         .fullScreenCover(isPresented: $isShowingTutorial) {
             TutorialView { isShowingTutorial = false }
         }
@@ -163,6 +165,14 @@ struct ProfileView: View {
                 isShowingTutorial = true
             } label: {
                 SettingsRow(systemImage: "graduationcap", title: "Ver tutorial", subtitle: "Repasa cómo funciona la app")
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 10)
+            Button {
+                isShowingPrivacy = true
+            } label: {
+                SettingsRow(systemImage: "lock.shield", title: "Aviso de privacidad",
+                            subtitle: "Cómo tratamos tus datos y tus derechos ARCO")
             }
             .buttonStyle(.plain)
             .padding(.top, 10)

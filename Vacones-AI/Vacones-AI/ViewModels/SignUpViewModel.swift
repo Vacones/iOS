@@ -32,8 +32,12 @@ final class SignUpViewModel {
         return "Mínimo \(APIConfig.passwordMinLength) caracteres"
     }
 
+    /// Casilla "Acepto el aviso de privacidad". Sin marcarla no se puede crear la cuenta.
+    var acceptedPrivacy = false
+
     var canSubmit: Bool {
-        !fullName.isEmpty && !email.isEmpty && !password.isEmpty && !confirmPassword.isEmpty && !isLoading
+        !fullName.isEmpty && !email.isEmpty && !password.isEmpty && !confirmPassword.isEmpty
+            && acceptedPrivacy && !isLoading
     }
 
     func signUp() async {
